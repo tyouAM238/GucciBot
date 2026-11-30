@@ -52,8 +52,8 @@ if(GB_GEODE_MAJOR GREATER_EQUAL 6)
     # Geode 6 builds only Windows so far: iOS's 2.2091 bindings miss 42 of
     # GucciBot's hooks, and the phone ImGui patches aren't redone for the
     # newer gd-imgui-cocos yet (docs/PORT_2209_ASSESSMENT.md).
-    if(NOT WIN32)
-        message(FATAL_ERROR "GucciBot's Geode 6 (GD 2.2091) build is Windows only for now")
+    if(NOT WIN32 AND NOT ("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS))
+        message(FATAL_ERROR "GucciBot's Geode 6 (GD 2.2091) build is Windows and iOS only for now")
     endif()
     # The bindings commit Geode 6.0.0-beta.1 came out with: the last on main
     # before its release (2026-11-20 23:03 UTC). It was alpha.2's 7a670e9
@@ -209,7 +209,11 @@ if(GB_GEODE6)
     set(GB_MOD_ROOT "${CMAKE_BINARY_DIR}/mod-geode6")
     file(READ "${CMAKE_CURRENT_SOURCE_DIR}/mod.json" GB_MOD_JSON)
     string(JSON GB_MOD_JSON SET "${GB_MOD_JSON}" geode "\"${GEODE_VERSION_FULL}\"")
-    string(JSON GB_MOD_JSON SET "${GB_MOD_JSON}" gd "{\"win\": \"${GEODE_GD_VERSION}\"}")
+    if("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS)
+        string(JSON GB_MOD_JSON SET "${GB_MOD_JSON}" gd "{\"ios\": \"${GEODE_GD_VERSION}\"}")
+    else()
+        string(JSON GB_MOD_JSON SET "${GB_MOD_JSON}" gd "{\"win\": \"${GEODE_GD_VERSION}\"}")
+    endif()
     string(JSON GB_RES_COUNT LENGTH "${GB_MOD_JSON}" resources files)
     math(EXPR GB_RES_LAST "${GB_RES_COUNT} - 1")
     foreach(i RANGE ${GB_RES_LAST})
